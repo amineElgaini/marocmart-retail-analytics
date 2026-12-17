@@ -1,0 +1,20 @@
+# Raw data files (share via Drive/Discord or regenerate with gen_*.py)
+data/
+*.csv
+*.xlsx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Logs & OS junk
+logs/
+*.log
+.DS_Store
+
+# Pentaho local backup/temp files
+*.ktr.bak
+*.kjb.bak
