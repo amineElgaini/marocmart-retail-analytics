@@ -6,7 +6,7 @@ DROP TABLE IF EXISTS dim_store;
 DROP TABLE IF EXISTS dim_customer;
 
 CREATE TABLE dim_time (
-    time_key    INT PRIMARY KEY,
+    time_key    SERIAL PRIMARY KEY,
     full_date   DATE,
     day_of_week VARCHAR(10),
     month       INT,
