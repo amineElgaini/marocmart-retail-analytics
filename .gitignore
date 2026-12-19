@@ -1,20 +1,49 @@
-# Raw data files (share via Drive/Discord or regenerate with gen_*.py)
+# ============================================================
+# MarocMart — .gitignore
+# ============================================================
+
+# Raw / generated data files
+# (share via Drive/Discord or regenerate with scripts/gen_*.py)
 data/
 *.csv
 *.xlsx
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-.ipynb_checkpoints/
+# Database dumps and backups
+*.dump
+*.backup
+*.sql.gz
 
-# Logs & OS junk
-logs/
-*.log
-.DS_Store
-
-# Pentaho local backup/temp files
+# Pentaho local backup / temp files
 *.ktr.bak
 *.kjb.bak
+*.bak
+*.tmp
+
+# Logs
+logs/
+*.log
+
+# Environment and local credentials
+.env
+.env.*
+kettle.properties
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# IDE / editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db

@@ -133,7 +133,7 @@ psql -U postgres -d marocmart_dw -f 03_olap_queries.sql
 
 - [x] **Stage 1 — Raw Data & Schema:** Multi-source messy datasets generated; PostgreSQL star schema deployed.
 - [x] **Stage 2 — ETL, Portability & Automation:** Pentaho `.ktr`/`.kjb` pipeline with upsert logic, relative paths, automatic CSV archiving, `kettle.properties` variables, and verified headless `kitchen.sh` execution.
-- [ ] **Stage 3 — OLAP Exploration:** Verify Roll-Up, Drill-Down, Slice, Dice, and Pivot SQL queries.
+- [x] **Stage 3 — OLAP Exploration:** Verify Roll-Up, Drill-Down, Slice, Dice, and Pivot SQL queries.
 - [ ] **Stage 4 — Customer & Store Clustering:** Z-score, Gower similarity, K-Means (Elbow), PAM, and CAH (Ward's Dendrogram).
 - [ ] **Stage 5 — Association Rules:** 5-phase KDD + Apriori per cluster saved to `association_rules`.
 - [ ] **Stage 6 — BI Dashboard:** 3-page dashboard (OLAP Explorer, Clusters, Market Basket Rules).
