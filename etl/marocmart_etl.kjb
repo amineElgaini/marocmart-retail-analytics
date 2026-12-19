@@ -5,7 +5,7 @@
   <extended_description/>
   <job_version/>
   <directory>/</directory>
-  <filename>/home/amine/Desktop/marocmart/etl/marocmart_etl.kjb</filename>
+  <filename>file:///home/amine/Desktop/marocmart/etl/marocmart_etl.kjb</filename>
   <created_user>-</created_user>
   <created_date>2026/12/19 17:02:23.872</created_date>
   <modified_user>-</modified_user>

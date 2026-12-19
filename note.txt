@@ -1,0 +1,3 @@
+commands:
+/home/amine/pentaho/data-integration/kitchen.sh -file=/home/amine/Desktop/marocmart/etl/marocmart_etl.kjb -level=Basic
+0 2 * * * /home/amine/pentaho/data-integration/kitchen.sh -file=/home/amine/Desktop/marocmart/etl/marocmart_etl.kjb -level=Basic >> /home/amine/Desktop/marocmart/etl.log 2>&1
