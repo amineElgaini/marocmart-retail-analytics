@@ -1,0 +1,139 @@
+# MarocMart BI & Data Mining Project
+
+An end-to-end, portable retail Data Warehousing, ETL, OLAP, and Data Mining pipeline for **MarocMart**—a multi-branch Moroccan supermarket chain operating across **Safi**, **Marrakech**, and **Casablanca** (~25,000 receipt lines).
+
+Built to combine three core analytics workflows into one automated pipeline:
+1. **Data Warehousing & OLAP** (Pentaho PDI + PostgreSQL Star Schema)
+2. **Unsupervised Clustering** (Z-score, Gower, K-Means, PAM, CAH)
+3. **Market Basket Analysis** (5-Phase KDD + Apriori per cluster)
+
+---
+
+## Pipeline Architecture
+
+```txt
+Raw Files (3 city CSVs + products.xlsx + stores.json)
+  ──▶ Pentaho PDI (marocmart_etl.kjb via kitchen.sh / cron)
+        ──▶ PostgreSQL (Star Schema + association_rules)
+              ──▶ SQL OLAP (Roll-Up, Drill-Down, Slice, Dice, Pivot)
+                    ──▶ Python Clustering (Z-score, Gower, K-Means, PAM, CAH)
+                          ──▶ Python Apriori (5-Phase KDD per Cluster)
+                                ──▶ BI Dashboard (Power BI / Metabase / Superset)
+```
+
+---
+
+## Tech Stack
+
+- **ETL & Orchestration:** Pentaho Data Integration (PDI CE `11.0.0.2-294` — Spoon & `kitchen.sh`), Linux `cron`
+- **Data Warehouse (ROLAP):** PostgreSQL 15+
+- **Analytics & Data Mining (Planned):** Python (`pandas`, `numpy`, `SQLAlchemy`, `psycopg2-binary`, `scikit-learn`, `gower`, `scipy`, `mlxtend`, `matplotlib`)
+- **BI Visualization (Planned):** Power BI Desktop, Metabase, or Apache Superset
+
+---
+
+## Project Structure
+
+```txt
+marocmart/
+├── 01_create_dw.sql              # Star schema DDL + unique index
+├── 03_olap_queries.sql           # OLAP queries (Roll-Up, Drill-Down, Slice, Dice, Pivot)
+├── etl/
+│   ├── marocmart_etl.kjb         # Master ETL job (chains all loads + CSV archiving)
+│   ├── load_stores_products.ktr  # Loads dim_store & dim_product
+│   ├── load_customers_time.ktr   # Loads dim_customer & dim_time
+│   └── load_fact_sales.ktr       # Cleans, looks up FKs, upserts fact_sales
+└── data/
+    ├── stores.json               # 6 branches (2 per city)
+    ├── products.xlsx             # 40 products with category hierarchy
+    ├── incoming/                 # Drop daily sales_*.csv files here
+    └── archive/                  # Processed CSVs are moved here automatically
+```
+
+---
+
+## Data Warehouse Schema (Star Schema)
+
+| Table | Role | Description |
+| --- | --- | --- |
+| `fact_sales` | Fact | One row per product line item on a receipt (`quantity_sold`, `unit_price`, `total_amount`) |
+| `dim_time` | Dimension | `Day → Month → Quarter → Year` + `is_weekend` *(365 rows)* |
+| `dim_product` | Dimension | `Product → Sub-Category → Category` *(40 rows)* |
+| `dim_store` | Dimension | `Store → City → Region` *(6 rows)* |
+| `dim_customer` | Dimension | Customer attributes + `cluster_id` / `cluster_label` *(825 rows incl. `Anonymous`)* |
+| `association_rules` | ML Output | Stores Apriori rules mined per customer cluster |
+
+**Idempotency:** `load_fact_sales.ktr` uses `Insert / update` (upsert) backed by a unique index so re-running the pipeline never creates duplicate rows:
+
+```sql
+CREATE UNIQUE INDEX IF NOT EXISTS idx_fact_sales_biz_key
+ON fact_sales (receipt_id, store_key, product_key);
+```
+
+---
+
+## Setup & Portability Guide
+
+All internal paths in `.kjb` and `.ktr` files use `${Internal.Entry.Current.Directory}`, and database credentials are externalized via Pentaho variables—no hardcoded paths or passwords are committed to this repository.
+
+### 1. Prerequisites
+- **Java 11+**
+- **Pentaho Data Integration (PDI / Kettle)**
+- **PostgreSQL 15+**
+- **PostgreSQL JDBC Driver** placed inside your Pentaho `data-integration/lib/` folder
+
+### 2. Create the Database Schema
+Create a PostgreSQL database (e.g. `marocmart_dw`) and run:
+
+```bash
+psql -U postgres -d marocmart_dw -f 01_create_dw.sql
+```
+
+### 3. Configure Database Credentials
+Create or edit `~/.kettle/kettle.properties` on your machine:
+
+```properties
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=marocmart_dw
+DB_USER=postgres
+DB_PASSWORD=your_password_here
+```
+
+Both Spoon and `kitchen.sh` load these variables automatically.
+
+---
+
+## Running the Pipeline
+
+### Run Manually (Headless)
+```bash
+/path/to/data-integration/kitchen.sh \
+  -file=/path/to/marocmart/etl/marocmart_etl.kjb \
+  -level=Basic
+```
+
+Processed `sales*.csv` files in `data/incoming/` are automatically moved to `data/archive/` after `fact_sales` loads successfully.
+
+### Schedule Daily via `cron` (Optional)
+Open `crontab -e` and add:
+
+```cron
+0 2 * * * /path/to/data-integration/kitchen.sh -file=/path/to/marocmart/etl/marocmart_etl.kjb -level=Basic >> /path/to/marocmart/etl.log 2>&1
+```
+
+### Run OLAP Queries
+```bash
+psql -U postgres -d marocmart_dw -f 03_olap_queries.sql
+```
+
+---
+
+## Project Progress
+
+- [x] **Stage 1 — Raw Data & Schema:** Multi-source messy datasets generated; PostgreSQL star schema deployed.
+- [x] **Stage 2 — ETL, Portability & Automation:** Pentaho `.ktr`/`.kjb` pipeline with upsert logic, relative paths, automatic CSV archiving, `kettle.properties` variables, and verified headless `kitchen.sh` execution.
+- [ ] **Stage 3 — OLAP Exploration:** Verify Roll-Up, Drill-Down, Slice, Dice, and Pivot SQL queries.
+- [ ] **Stage 4 — Customer & Store Clustering:** Z-score, Gower similarity, K-Means (Elbow), PAM, and CAH (Ward's Dendrogram).
+- [ ] **Stage 5 — Association Rules:** 5-phase KDD + Apriori per cluster saved to `association_rules`.
+- [ ] **Stage 6 — BI Dashboard:** 3-page dashboard (OLAP Explorer, Clusters, Market Basket Rules).
