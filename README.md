@@ -27,7 +27,7 @@ Raw Files (3 city CSVs + products.xlsx + stores.json)
 
 - **ETL & Orchestration:** Pentaho Data Integration (PDI CE `11.0.0.2-294` — Spoon & `kitchen.sh`), Linux `cron`
 - **Data Warehouse (ROLAP):** PostgreSQL 15+
-- **Analytics & Data Mining (Planned):** Python (`pandas`, `numpy`, `SQLAlchemy`, `psycopg2-binary`, `scikit-learn`, `gower`, `scipy`, `mlxtend`, `matplotlib`)
+- **Analytics & Data Mining:** Python (`pandas`, `numpy`, `psycopg2-binary`, `scikit-learn`, `scipy`, `matplotlib`; `gower`, `mlxtend` planned)
 - **BI Visualization (Planned):** Power BI Desktop, Metabase, or Apache Superset
 
 ---
@@ -38,6 +38,8 @@ Raw Files (3 city CSVs + products.xlsx + stores.json)
 marocmart/
 ├── 01_create_dw.sql              # Star schema DDL + unique index
 ├── 03_olap_queries.sql           # OLAP queries (Roll-Up, Drill-Down, Slice, Dice, Pivot)
+├── 04_customer_clustering.py     # Z-score, Gower, K-Means, PAM, CAH + DB write-back
+├── plots/                        # Generated clustering charts
 ├── etl/
 │   ├── marocmart_etl.kjb         # Master ETL job (chains all loads + CSV archiving)
 │   ├── load_stores_products.ktr  # Loads dim_store & dim_product
@@ -127,6 +129,13 @@ Open `crontab -e` and add:
 psql -U postgres -d marocmart_dw -f 03_olap_queries.sql
 ```
 
+### Run Customer Clustering
+```bash
+python3 04_customer_clustering.py
+```
+
+The script reads customer features from PostgreSQL, computes K-Means, PAM (Gower), and CAH (Ward) clusters, saves charts to `plots/`, and writes `cluster_id` / `cluster_label` back to `dim_customer`.
+
 ---
 
 ## Project Progress
@@ -134,6 +143,6 @@ psql -U postgres -d marocmart_dw -f 03_olap_queries.sql
 - [x] **Stage 1 — Raw Data & Schema:** Multi-source messy datasets generated; PostgreSQL star schema deployed.
 - [x] **Stage 2 — ETL, Portability & Automation:** Pentaho `.ktr`/`.kjb` pipeline with upsert logic, relative paths, automatic CSV archiving, `kettle.properties` variables, and verified headless `kitchen.sh` execution.
 - [x] **Stage 3 — OLAP Exploration:** Verify Roll-Up, Drill-Down, Slice, Dice, and Pivot SQL queries.
-- [ ] **Stage 4 — Customer & Store Clustering:** Z-score, Gower similarity, K-Means (Elbow), PAM, and CAH (Ward's Dendrogram).
+- [x] **Stage 4 — Customer & Store Clustering:** Z-score, Gower similarity, K-Means (Elbow), PAM, and CAH (Ward's Dendrogram).
 - [ ] **Stage 5 — Association Rules:** 5-phase KDD + Apriori per cluster saved to `association_rules`.
 - [ ] **Stage 6 — BI Dashboard:** 3-page dashboard (OLAP Explorer, Clusters, Market Basket Rules).
