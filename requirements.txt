@@ -1,0 +1,8 @@
+pandas>=2.3.3
+numpy>=2.3.5
+psycopg2-binary>=2.9.9
+scikit-learn>=1.8.0
+scipy>=1.16.3
+matplotlib>=3.10.8
+mlxtend>=0.25.0
+openpyxl>=3.1.2

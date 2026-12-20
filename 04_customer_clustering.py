@@ -13,7 +13,7 @@ from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
 # ---------------------------------------------------------------------------
 # 1. Configuration & DB Credentials (~/.kettle/kettle.properties)
 # ---------------------------------------------------------------------------
-OUTPUT_DIR = Path.home() / "Desktop" / "marocmart" / "plots"
+OUTPUT_DIR = Path(__file__).resolve().parent / "plots"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 K_SELECTED = 4        # Adjust after inspecting the Elbow & Dendrogram plots
@@ -39,7 +39,7 @@ def get_db_connection():
         host=os.getenv("DB_HOST", props.get("DB_HOST", "localhost")),
         port=os.getenv("DB_PORT", props.get("DB_PORT", "5432")),
         dbname=os.getenv("DB_NAME", props.get("DB_NAME", "marocmart")),
-        user=os.getenv("DB_USER", props.get("DB_USER", "amine")),
+        user=os.getenv("DB_USER", props.get("DB_USER")),
         password=os.getenv("DB_PASSWORD", props.get("DB_PASSWORD", "")),
     )
 

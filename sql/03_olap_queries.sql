@@ -1,7 +1,7 @@
 -- ============================================================
 -- MarocMart Data Warehouse — Stage 3: OLAP Exploration
 -- Target: PostgreSQL star schema (dim_store, dim_product, dim_time, fact_sales)
--- Run: psql -U <user> -d marocmart_dw -f 03_olap_queries.sql
+-- Run: psql -U <user> -d marocmart -f sql/03_olap_queries.sql
 -- Note: dim_time.quarter is an integer (1..4), not a string ('Q1'..'Q4').
 -- ============================================================
 

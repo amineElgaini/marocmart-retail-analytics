@@ -27,7 +27,7 @@ Raw Files (3 city CSVs + products.xlsx + stores.json)
 
 - **ETL & Orchestration:** Pentaho Data Integration (PDI CE `11.0.0.2-294` — Spoon & `kitchen.sh`), Linux `cron`
 - **Data Warehouse (ROLAP):** PostgreSQL 15+
-- **Analytics & Data Mining:** Python (`pandas`, `numpy`, `psycopg2-binary`, `scikit-learn`, `scipy`, `matplotlib`; `gower`, `mlxtend` planned)
+- **Analytics & Data Mining:** Python (`pandas`, `numpy`, `psycopg2-binary`, `scikit-learn`, `scipy`, `matplotlib`, `mlxtend`)
 - **BI Visualization (Planned):** Power BI Desktop, Metabase, or Apache Superset
 
 ---
@@ -36,10 +36,17 @@ Raw Files (3 city CSVs + products.xlsx + stores.json)
 
 ```txt
 marocmart/
-├── 01_create_dw.sql              # Star schema DDL + unique index
-├── 03_olap_queries.sql           # OLAP queries (Roll-Up, Drill-Down, Slice, Dice, Pivot)
+├── sql/
+│   ├── 01_create_dw.sql          # Star schema DDL + unique index
+│   └── 03_olap_queries.sql       # OLAP queries (Roll-Up, Drill-Down, Slice, Dice, Pivot)
 ├── 04_customer_clustering.py     # Z-score, Gower, K-Means, PAM, CAH + DB write-back
+├── 05_association_rules.py       # 5-phase KDD + Apriori per customer cluster
+├── requirements.txt              # Python dependencies
 ├── plots/                        # Generated clustering charts
+├── scripts/
+│   ├── gen_stores.py             # Generates data/stores.json
+│   ├── gen_products.py           # Generates data/products.xlsx
+│   └── gen_sales.py              # Generates the three city sales CSVs
 ├── etl/
 │   ├── marocmart_etl.kjb         # Master ETL job (chains all loads + CSV archiving)
 │   ├── load_stores_products.ktr  # Loads dim_store & dim_product
@@ -84,25 +91,52 @@ All internal paths in `.kjb` and `.ktr` files use `${Internal.Entry.Current.Dire
 - **PostgreSQL 15+**
 - **PostgreSQL JDBC Driver** placed inside your Pentaho `data-integration/lib/` folder
 
-### 2. Create the Database Schema
-Create a PostgreSQL database (e.g. `marocmart_dw`) and run:
+### 2. Generate Raw Data (Fresh Clone)
+The `data/` directory is ignored by Git, so regenerate it from the repository root:
 
 ```bash
-psql -U postgres -d marocmart_dw -f 01_create_dw.sql
+python3 scripts/gen_stores.py
+python3 scripts/gen_products.py
+python3 scripts/gen_sales.py
 ```
 
-### 3. Configure Database Credentials
+`gen_products.py` writes `data/products.xlsx` and requires `openpyxl`. Install the Python dependencies with:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Create the Database Schema
+Create a PostgreSQL database named `marocmart` and run:
+
+```bash
+psql -U postgres -d marocmart -f sql/01_create_dw.sql
+```
+
+### 4. Configure Database Credentials
 Create or edit `~/.kettle/kettle.properties` on your machine:
 
 ```properties
 DB_HOST=localhost
 DB_PORT=5432
-DB_NAME=marocmart_dw
+DB_NAME=marocmart
 DB_USER=postgres
 DB_PASSWORD=your_password_here
 ```
 
 Both Spoon and `kitchen.sh` load these variables automatically.
+
+Then create a **shared PostgreSQL connection named `marocmart_dw`** in Spoon using the same variables:
+
+| Connection field | Value |
+| --- | --- |
+| Host | `${DB_HOST}` |
+| Port | `${DB_PORT}` |
+| Database | `${DB_NAME}` |
+| User | `${DB_USER}` |
+| Password | `${DB_PASSWORD}` |
+
+The shared connection name remains `marocmart_dw`, while `DB_NAME` points to the actual `marocmart` database.
 
 ---
 
@@ -126,7 +160,7 @@ Open `crontab -e` and add:
 
 ### Run OLAP Queries
 ```bash
-psql -U postgres -d marocmart_dw -f 03_olap_queries.sql
+psql -U postgres -d marocmart -f sql/03_olap_queries.sql
 ```
 
 ### Run Customer Clustering
@@ -136,6 +170,14 @@ python3 04_customer_clustering.py
 
 The script reads customer features from PostgreSQL, computes K-Means, PAM (Gower), and CAH (Ward) clusters, saves charts to `plots/`, and writes `cluster_id` / `cluster_label` back to `dim_customer`.
 
+### Run Association Rules
+```bash
+pip install -r requirements.txt
+python3 05_association_rules.py
+```
+
+The script applies the 5-phase KDD workflow and Apriori per customer cluster, then replaces the contents of `association_rules` with the filtered rules.
+
 ---
 
 ## Project Progress
@@ -144,5 +186,5 @@ The script reads customer features from PostgreSQL, computes K-Means, PAM (Gower
 - [x] **Stage 2 — ETL, Portability & Automation:** Pentaho `.ktr`/`.kjb` pipeline with upsert logic, relative paths, automatic CSV archiving, `kettle.properties` variables, and verified headless `kitchen.sh` execution.
 - [x] **Stage 3 — OLAP Exploration:** Verify Roll-Up, Drill-Down, Slice, Dice, and Pivot SQL queries.
 - [x] **Stage 4 — Customer & Store Clustering:** Z-score, Gower similarity, K-Means (Elbow), PAM, and CAH (Ward's Dendrogram).
-- [ ] **Stage 5 — Association Rules:** 5-phase KDD + Apriori per cluster saved to `association_rules`.
+- [x] **Stage 5 — Association Rules:** 5-phase KDD + Apriori per cluster saved to `association_rules`.
 - [ ] **Stage 6 — BI Dashboard:** 3-page dashboard (OLAP Explorer, Clusters, Market Basket Rules).
