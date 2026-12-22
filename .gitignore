@@ -7,6 +7,9 @@
 data/
 *.csv
 *.xlsx
+!exports/
+!exports/*.csv
+!exports/*.xlsx
 
 # Database dumps and backups
 *.dump

@@ -28,7 +28,7 @@ Raw Files (3 city CSVs + products.xlsx + stores.json)
 - **ETL & Orchestration:** Pentaho Data Integration (PDI CE `11.0.0.2-294` — Spoon & `kitchen.sh`), Linux `cron`
 - **Data Warehouse (ROLAP):** PostgreSQL 15+
 - **Analytics & Data Mining:** Python (`pandas`, `numpy`, `psycopg2-binary`, `scikit-learn`, `scipy`, `matplotlib`, `mlxtend`)
-- **BI Visualization (Planned):** Power BI Desktop, Metabase, or Apache Superset
+- **BI Visualization:** Power BI Service
 
 ---
 
@@ -180,6 +180,29 @@ The script applies the 5-phase KDD workflow and Apriori per customer cluster, th
 
 ---
 
+## 📊 Power BI Dashboard (`MarocMart_BI_Dashboard`)
+
+Built in **Power BI Service** (web-based Fabric-free workspace) by connecting directly to the exported star-schema workbook ([`exports/marocmart_powerbi.xlsx`](exports/marocmart_powerbi.xlsx)) via its raw GitHub URL—bypassing OneDrive/SharePoint upload limits. The semantic model combines **`sales_flat`** (25,011 sales records) and **`association_rules`** (2,674 market-basket rules) across three interactive pages:
+
+### 1. OLAP Explorer
+
+- **Visuals:** KPI cards (**756.62K** Total Revenue, **43K** Units Sold, **4.237K** Distinct Receipts), `city` and `category` slicers, a chronological **Revenue Over Time** line chart with `Year → Quarter → Month` drill-down, and a **City × Category** clustered bar chart.
+- **Key Findings:** Sales across **Casablanca**, **Marrakech**, and **Safi** stay broadly balanced across categories, with Safi alone contributing **238.95K** in revenue (**14K** units). Monthly revenue across 2025 dips in Q1 (month 3) and mid-year (month 7) before peaking in October (month 10, just above 70K).
+
+### 2. Customer Clusters
+
+- **Visuals:** **Revenue Share by Cluster** donut chart, **Distinct Customers by Cluster** column chart, **Cluster × City** 100% stacked bar chart, and a **Cluster Profile** summary table (distinct customers, distinct receipts, total revenue, and units sold).
+- **Key Findings:** Segments customers into four active profiles—**VIP / High-Value**, **Regular Loyal**, **Moderate Occasional**, and **Low-Spend / At-Risk** (plus **Anonymous**)—allowing direct comparison of each segment's revenue contribution and store-level mix across cities.
+
+### 3. Association Rules
+
+- **Visuals:** `cluster_label` slicer, **Total Rules** KPI card (**2.674K** rules), **Support vs. Confidence** scatter plot (one bubble per `rule_id`, sized by `lift`, colored by cluster, with `antecedents`/`consequents` hover tooltips), and a **Top Association Rules** table sorted by `lift`.
+- **Key Findings:** Surfaces segment-specific cross-sell opportunities at a glance—such as breakfast pairings (`Baguette`, `Butter 250g`, `Coffee 250g`), cooking bundles (`Minced Beef 1kg`, `Pasta 500g`, `Tomatoes 1kg`), and household essentials (`Dish Soap`, `Toilet Paper x6`, `Laundry Powder`).
+
+> **Data Source:** `https://raw.githubusercontent.com/amineElgaini/marocmart-retail-analytics/main/exports/marocmart_powerbi.xlsx` (synthetic retail dataset; connected anonymously via **Link to file**).
+
+---
+
 ## Project Progress
 
 - [x] **Stage 1 — Raw Data & Schema:** Multi-source messy datasets generated; PostgreSQL star schema deployed.
@@ -187,4 +210,4 @@ The script applies the 5-phase KDD workflow and Apriori per customer cluster, th
 - [x] **Stage 3 — OLAP Exploration:** Verify Roll-Up, Drill-Down, Slice, Dice, and Pivot SQL queries.
 - [x] **Stage 4 — Customer & Store Clustering:** Z-score, Gower similarity, K-Means (Elbow), PAM, and CAH (Ward's Dendrogram).
 - [x] **Stage 5 — Association Rules:** 5-phase KDD + Apriori per cluster saved to `association_rules`.
-- [ ] **Stage 6 — BI Dashboard:** 3-page dashboard (OLAP Explorer, Clusters, Market Basket Rules).
+- [x] **Stage 6 — BI Dashboard:** 3-page dashboard (OLAP Explorer, Clusters, Market Basket Rules).
